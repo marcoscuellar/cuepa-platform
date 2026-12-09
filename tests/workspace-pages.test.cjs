@@ -36,15 +36,15 @@ test('shared navigation follows hub sections without leaving the preview origin'
  assert.equal(attrs['aria-current'],undefined);context.location.hash='#timecards';listeners.hashchange();assert.equal(attrs['aria-current'],'page');
 });
 
-test('Today is the home page for now: /<ws> goes to /<ws>/today',async()=>{
+test('The Room is the home page: /<ws> opens the Room, no redirect',async()=>{
  const res={statusCode:200,headers:{},body:'',setHeader(k,v){this.headers[k]=v},end(v){this.body=v||''}};
  await handler('room',session)({url:'/api/room?ws=cirques-experience',headers:{host:'preview.example'},method:'GET'},res);
- assert.equal(res.statusCode,302);assert.equal(res.headers.Location,'/cirques-experience/today');
+ assert.equal(res.statusCode,200);assert.equal(res.headers.Location,undefined);assert.match(res.body,/The Room/);
 });
-test('The Room is not in the menu while Today is home',()=>{
+test('The Room and Today are both in the menu',()=>{
  delete require.cache[require.resolve('../lib/workspace-ui')];
  const html=require('../lib/workspace-ui').header('cirques-experience','Cirques Experience','today');
- assert.doesNotMatch(html,/>The Room</);assert.match(html,/>Today</);
+ assert.match(html,/>The Room</);assert.match(html,/>Today</);
 });
 
 test('a real client hub starts empty: no prototype sample data, own logo kept',async()=>{
